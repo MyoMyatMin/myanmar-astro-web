@@ -243,6 +243,13 @@ The chart will be rendered as an interactive SVG following the classical layout:
 * Ornate traditional border layout formatted specifically for standard A4 paper.
 * Single-click **Save as PDF** or **Download PNG** for framing or printing.
 
+### 7.4 Multi-Modal Location Picker & Interactive Map (`LocationPicker.tsx`)
+* **330 Official Townships + World Cities Autocomplete**: Instant search via `searchCities()`.
+* **Interactive Map Pin-Drop**: Leaflet + OpenStreetMap tile map with click/drag pin marker.
+* **Editable Coordinates**: Direct input for decimal Latitude and Longitude.
+* **GPS One-Click Detection**: "လက်ရှိတည်နေရာ သုံးပါ" automatically locates the device via browser geolocation.
+* **Timezone Selector**: Auto-detected from location with manual override.
+
 ---
 
 ## 8. Phased Implementation Roadmap

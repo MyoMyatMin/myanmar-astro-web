@@ -88,3 +88,43 @@ A dedicated print view (`app/print/page.tsx` and CSS `@media print`):
   4. Astronomical Table: Planet longitudes, Nakshatras, Tithi, Ahargana, and Mahabote.
   5. Dasa Table: 120-year Vimshottari period breakdown.
 * Output options: Direct browser print, **Save as PDF**, or **Download PNG Image**.
+
+---
+
+## 5. Geographic Location Picker & Interactive Map (`LocationPicker.tsx`)
+
+To guarantee that **no birthplace on Earth can ever be missing**, the birth place selector provides a multi-modal interactive interface:
+
+```text
+┌────────────────────────────────────────────────────────────────────────────┐
+│ မွေးဖွားသောနေရာ (Birth Place)                                              │
+├────────────────────────────────────────────────────────────────────────────┤
+│ မွေးဖွားသောမြို့ *: [ မြို့နာမည်ရိုက်ထည့်ပါ...                          ]     │
+│                                                                            │
+│ Latitude (အလျားဒီဂရီ): [ 16.79670 ]   Longitude (အနံဒီဂရီ): [ 96.16100 ]   │
+│                                                                            │
+│ အပြန်အလှန်မြေပုံ (Interactive Map)                  [ လက်ရှိတည်နေရာ သုံးပါ ]   │
+│ ┌────────────────────────────────────────────────────────────────────────┐ │
+│ │                                                                        │ │
+│ │                        📍 (Draggable / Click Pin)                      │ │
+│ │                                                                        │ │
+│ └────────────────────────────────────────────────────────────────────────┘ │
+│ မြေပုံပေါ်နှိပ်၍ သို့မဟုတ် လက်ရှိတည်နေရာဖြင့် ကိုဩဒိနိတ်သတ်မှတ်ပါ            │
+│                                                                            │
+│ အချိန်ဇုန် * : [ UTC +06:30 (Myanmar Standard Time)                   ▼ ] │
+└────────────────────────────────────────────────────────────────────────────┘
+```
+
+### 5.1 Multi-Modal Location Resolution
+1. **Township / City Search (330 Townships + 1,146 World Cities)**:
+   - Autocomplete dropdown powered by `searchCities()`.
+   - Selecting a township immediately pans the map and updates `lat`, `lon`, and `tzOffset`.
+2. **Interactive Map Click & Drag Pin**:
+   - Built using Leaflet with OpenStreetMap tiles (dynamically imported with `ssr: false`).
+   - Clicking or dragging the pin anywhere updates the decimal coordinates and automatically invokes `findNearestCity(lat, lon)` to determine the closest township and recommended timezone.
+3. **Editable Numeric Coordinates**:
+   - Users can manually enter known coordinates. The pin moves reactively.
+4. **Current Location GPS Detection ("လက်ရှိတည်နေရာ သုံးပါ")**:
+   - Calls browser `navigator.geolocation.getCurrentPosition()`, smoothly pans the map, and sets the coordinates.
+5. **Timezone Selector**:
+   - Defaults to `+6.5` (Myanmar Standard Time), but allows selection from standard world UTC offsets for international births.
