@@ -1,12 +1,19 @@
 import { calculateHoroscope, AstroInput } from "../lib/core";
-import { searchCities, getDefaultCity, findNearestCity } from "../lib/data";
+import { searchCities, getDefaultCity } from "../lib/data";
 
-// Read optional city name from command-line arguments: e.g. `npx tsx scripts/demo.ts Mandalay`
+// Read optional city name from command-line arguments: e.g. `npm run demo -- Kyauktaw`
 const cityQuery = process.argv[2] || "Yangon";
 const searchResults = searchCities(cityQuery, 1);
-const selectedCity = searchResults.length > 0 ? searchResults[0] : getDefaultCity();
+let selectedCity = searchResults[0];
 
-// Sample birth input using the selected city
+if (!selectedCity) {
+  selectedCity = getDefaultCity();
+  console.warn(
+    `\n⚠️  သတိပေးချက်: "${cityQuery}" ကို ရှာမတွေ့ပါသဖြင့် မူလသတ်မှတ်ထားသော မြို့တော် "${selectedCity.name} (${selectedCity.nameMy})" ဖြင့် တွက်ချက်ထားပါသည်။\n`
+  );
+}
+
+// Birth input using the selected city
 const sampleInput: AstroInput = {
   name: "မောင်မောင်",
   gender: "male",
