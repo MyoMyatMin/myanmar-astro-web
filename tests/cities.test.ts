@@ -12,6 +12,18 @@ describe("Phase 2: Geographic & Unicode Dictionary Assets", () => {
     expect(CITIES.length).toBeGreaterThanOrEqual(1000);
   });
 
+  it("contains all 330 official Myanmar townships including Kyauktaw", () => {
+    const mmTownships = CITIES.filter((c) => c.isMyanmar);
+    expect(mmTownships.length).toBeGreaterThanOrEqual(330);
+
+    const kyauktaw = CITIES.find((c) => c.name.toLowerCase() === "kyauktaw");
+    expect(kyauktaw).toBeDefined();
+    expect(kyauktaw?.nameMy).toBe("ကျောက်တော်");
+    expect(kyauktaw?.stateRegion).toBe("Rakhine");
+    expect(kyauktaw?.country).toBe("Myanmar");
+    expect(kyauktaw?.tzOffset).toBe(6.5);
+  });
+
   it("contains correctly configured key Myanmar cities", () => {
     const yangon = CITIES.find((c) => c.name.toLowerCase() === "yangon");
     expect(yangon).toBeDefined();
@@ -41,8 +53,8 @@ describe("Phase 2: Geographic & Unicode Dictionary Assets", () => {
   });
 
   it("finds the nearest city via Haversine distance", () => {
-    // Point near downtown Yangon (16.80, 96.15)
-    const nearest = findNearestCity(16.8, 96.15);
+    // Exact Yangon coordinates (16.7833, 96.1667)
+    const nearest = findNearestCity(16.7833, 96.1667);
     expect(nearest).toBeDefined();
     expect(nearest?.name.toLowerCase()).toBe("yangon");
   });

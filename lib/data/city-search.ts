@@ -8,6 +8,9 @@ export interface City {
   id: string;
   name: string;
   nameMy: string;
+  altName?: string;
+  stateRegion?: string;
+  district?: string;
   country: string;
   lat: number;
   latDeg: number;
@@ -24,7 +27,8 @@ export interface City {
 export const CITIES: City[] = rawCities as City[];
 
 /**
- * Searches cities by query matching English name, Myanmar name, or Country.
+ * Searches cities by query matching English name, Myanmar name, alternate name,
+ * state/region, district, or Country with smart relevance scoring.
  */
 export function searchCities(query: string, limit = 20): City[] {
   const trimmed = query.trim().toLowerCase();
@@ -33,20 +37,43 @@ export function searchCities(query: string, limit = 20): City[] {
     return CITIES.slice(0, limit);
   }
 
-  const results: City[] = [];
+  interface ScoredCity {
+    city: City;
+    score: number;
+  }
+
+  const scored: ScoredCity[] = [];
 
   for (const city of CITIES) {
-    const nameMatch = city.name.toLowerCase().includes(trimmed);
-    const myNameMatch = city.nameMy.includes(trimmed);
-    const countryMatch = city.country.toLowerCase().includes(trimmed);
+    const name = city.name.toLowerCase();
+    const alt = (city.altName || "").toLowerCase();
+    const nameMy = city.nameMy || "";
+    const state = (city.stateRegion || "").toLowerCase();
+    const district = (city.district || "").toLowerCase();
+    const country = city.country.toLowerCase();
 
-    if (nameMatch || myNameMatch || countryMatch) {
-      results.push(city);
-      if (results.length >= limit) break;
+    let score = 0;
+
+    if (name === trimmed || nameMy === trimmed) {
+      score = 100;
+    } else if (name.startsWith(trimmed) || alt.startsWith(trimmed)) {
+      score = 80;
+    } else if (name.includes(trimmed) || alt.includes(trimmed) || nameMy.includes(trimmed)) {
+      score = 60;
+    } else if (state.includes(trimmed) || district.includes(trimmed)) {
+      score = 40;
+    } else if (country.includes(trimmed)) {
+      score = 20;
+    }
+
+    if (score > 0) {
+      if (city.isMyanmar) score += 5; // Boost domestic Myanmar towns slightly
+      scored.push({ city, score });
     }
   }
 
-  return results;
+  scored.sort((a, b) => b.score - a.score);
+  return scored.slice(0, limit).map((s) => s.city);
 }
 
 /**
