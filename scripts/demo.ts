@@ -1,6 +1,12 @@
 import { calculateHoroscope, AstroInput } from "../lib/core";
+import { searchCities, getDefaultCity, findNearestCity } from "../lib/data";
 
-// Sample birth data: 1995-05-15 at 08:30 AM in Yangon
+// Read optional city name from command-line arguments: e.g. `npx tsx scripts/demo.ts Mandalay`
+const cityQuery = process.argv[2] || "Yangon";
+const searchResults = searchCities(cityQuery, 1);
+const selectedCity = searchResults.length > 0 ? searchResults[0] : getDefaultCity();
+
+// Sample birth input using the selected city
 const sampleInput: AstroInput = {
   name: "မောင်မောင်",
   gender: "male",
@@ -10,10 +16,10 @@ const sampleInput: AstroInput = {
   hour: 8,
   minute: 30,
   second: 0,
-  cityName: "YANGON",
-  latitude: 16.8661,
-  longitude: 96.1951,
-  timezoneOffset: 6.5,
+  cityName: `${selectedCity.name} (${selectedCity.nameMy || selectedCity.country})`,
+  latitude: selectedCity.lat,
+  longitude: selectedCity.lon,
+  timezoneOffset: selectedCity.tzOffset,
 };
 
 const result = calculateHoroscope(sampleInput);
@@ -24,7 +30,9 @@ console.log("===============================================================");
 console.log(`ဇာတာရှင်: ${result.input.name} (${result.input.gender === "male" ? "ကျား" : "မ"})`);
 console.log(`မွေးသက္ကရာဇ် (CE): ${result.input.year} ခုနှစ်၊ ${result.input.month} လ၊ ${result.input.day} ရက်`);
 console.log(`မွေးဖွားချိန်: ${result.input.hour}:${result.input.minute < 10 ? "0" : ""}${result.input.minute} (ဒေသစံတော်ချိန်)`);
-console.log(`မွေးဖွားရာဒေသ: ${result.input.cityName} (Lat: ${result.input.latitude.toFixed(2)}°, Lon: ${result.input.longitude.toFixed(2)}°)`);
+console.log(`မွေးဖွားရာဒေသ: ${result.input.cityName}`);
+console.log(`ပထဝီဝင် အနေအထား: လတ္တီတွဒ် ${selectedCity.latDeg}° ${selectedCity.latMin}' ${selectedCity.latDir} | လောင်ဂျီတွဒ် ${selectedCity.lonDeg}° ${selectedCity.lonMin}' ${selectedCity.lonDir}`);
+console.log(`ဒေသစံတော်ချိန် ကွာခြားမှု (Timezone): UTC ${selectedCity.tzOffset >= 0 ? "+" : ""}${selectedCity.tzOffset}`);
 console.log("---------------------------------------------------------------");
 console.log(`မြန်မာသက္ကရာဇ်: ${result.myanmarYear} ခုနှစ်`);
 console.log(`နေ့နံ: ${result.weekdayNameMy} (${result.dayLordNameMy})`);
