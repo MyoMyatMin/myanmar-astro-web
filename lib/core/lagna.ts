@@ -4,7 +4,17 @@
  */
 
 import { OBLIQUITY_OF_ECLIPTIC, DEG_TO_RAD, RAD_TO_DEG, ZODIAC_SIGNS } from "./constants";
-import { normalizeDegrees, toDMS, calculateNakshatra, calculateDrekkana, calculateHora } from "./astrology";
+import {
+  normalizeDegrees,
+  toDMS,
+  calculateNakshatra,
+  calculateDrekkana,
+  calculateHora,
+  calculateNavamsa,
+  calculateDashamsa,
+  calculateSaptamsa,
+  calculateDwadashamsa,
+} from "./astrology";
 import { PlanetPosition, HouseCusp } from "./types";
 
 export interface LagnaResult {
@@ -113,6 +123,10 @@ export function calculateLagnaAndHouses(
   const lagnaNakshatra = calculateNakshatra(h1);
   const lagnaDrekkana = calculateDrekkana(lagnaSignIndex, lagnaDegreeInSign);
   const lagnaHora = calculateHora(lagnaSignIndex, lagnaDegreeInSign);
+  const lagnaNavamsa = calculateNavamsa(lagnaSignIndex, lagnaDegreeInSign);
+  const lagnaDashamsa = calculateDashamsa(lagnaSignIndex, lagnaDegreeInSign);
+  const lagnaSaptamsa = calculateSaptamsa(lagnaSignIndex, lagnaDegreeInSign);
+  const lagnaDwadashamsa = calculateDwadashamsa(lagnaSignIndex, lagnaDegreeInSign);
 
   const lagnaPosition: PlanetPosition = {
     id: 0,
@@ -133,6 +147,10 @@ export function calculateLagnaAndHouses(
     drekkana: lagnaDrekkana.drekkana,
     drekkanaLordMy: lagnaDrekkana.lordNameMy,
     horaLordMy: lagnaHora.lordNameMy,
+    navamsa: lagnaNavamsa,
+    dashamsa: lagnaDashamsa,
+    saptamsa: lagnaSaptamsa,
+    dwadashamsa: lagnaDwadashamsa,
   };
 
   // Build 12 HouseCusp array

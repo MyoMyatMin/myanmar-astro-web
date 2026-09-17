@@ -2,17 +2,28 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Printer, Download, Image as ImageIcon, ArrowLeft, Loader2 } from "lucide-react";
+import { Printer, Download, Image as ImageIcon, ArrowLeft, Loader2, Bot } from "lucide-react";
 import jsPDF from "jspdf";
 import html2canvas from "html2canvas-pro";
+import { type HoroscopeResult } from "@/lib/core";
+import LlmExportModal from "@/components/export/LlmExportModal";
 
 interface PrintActionBarProps {
   nativeName: string;
+  gender?: "male" | "female";
+  cityName?: string;
+  result?: HoroscopeResult;
 }
 
-export default function PrintActionBar({ nativeName }: PrintActionBarProps) {
+export default function PrintActionBar({
+  nativeName,
+  gender = "male",
+  cityName = "Yangon (ရန်ကုန်)",
+  result,
+}: PrintActionBarProps) {
   const [isExportingPdf, setIsExportingPdf] = useState(false);
   const [isExportingPng, setIsExportingPng] = useState(false);
+  const [isLlmModalOpen, setIsLlmModalOpen] = useState(false);
 
   const handleBrowserPrint = () => {
     window.print();
@@ -120,7 +131,7 @@ export default function PrintActionBar({ nativeName }: PrintActionBarProps) {
             type="button"
             onClick={handleDownloadPng}
             disabled={isExportingPng}
-            className="inline-flex items-center gap-2 px-3.5 py-2 border border-slate-300 hover:bg-slate-50 text-slate-800 rounded-lg text-sm font-medium transition-colors disabled:opacity-50"
+            className="inline-flex items-center gap-2 px-3.5 py-2 border border-slate-300 hover:bg-slate-50 text-slate-800 rounded-lg text-sm font-medium transition-colors disabled:opacity-50 cursor-pointer"
           >
             {isExportingPng ? (
               <Loader2 className="w-4 h-4 animate-spin" />
@@ -129,8 +140,31 @@ export default function PrintActionBar({ nativeName }: PrintActionBarProps) {
             )}
             <span>PNG ပုံ ဒေါင်းလုဒ်</span>
           </button>
+
+          {/* AI / LLM Export Trigger */}
+          {result && (
+            <button
+              type="button"
+              onClick={() => setIsLlmModalOpen(true)}
+              className="inline-flex items-center gap-2 px-3.5 py-2 bg-gradient-to-r from-amber-600 to-amber-800 hover:from-amber-700 hover:to-amber-900 text-white rounded-lg text-sm font-semibold shadow-xs transition-all cursor-pointer"
+            >
+              <Bot className="w-4 h-4 text-amber-200" />
+              <span>AI Prompt ကူးယူရန်</span>
+            </button>
+          )}
         </div>
       </div>
+
+      {result && (
+        <LlmExportModal
+          isOpen={isLlmModalOpen}
+          onClose={() => setIsLlmModalOpen(false)}
+          result={result}
+          nativeName={nativeName}
+          gender={gender}
+          cityName={cityName}
+        />
+      )}
     </div>
   );
 }

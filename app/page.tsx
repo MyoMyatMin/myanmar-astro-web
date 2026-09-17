@@ -7,7 +7,8 @@ import ZataChartSvg from "@/components/chart/ZataChartSvg";
 import DasaTimeline from "@/components/dasa/DasaTimeline";
 import PlanetaryTable from "@/components/chart/PlanetaryTable";
 import Link from "next/link";
-import { Sparkles, Moon, Sun, BookOpen, Printer } from "lucide-react";
+import { Sparkles, Moon, Sun, BookOpen, Printer, Bot } from "lucide-react";
+import LlmExportModal from "@/components/export/LlmExportModal";
 
 export default function Home() {
   const [formData, setFormData] = useState<BirthFormData>({
@@ -25,6 +26,7 @@ export default function Home() {
   });
 
   const [isCalculating, setIsCalculating] = useState(false);
+  const [isLlmModalOpen, setIsLlmModalOpen] = useState(false);
 
   // Compute horoscope reactively based on formData
   const result: HoroscopeResult = useMemo(() => {
@@ -76,11 +78,20 @@ export default function Home() {
               ၃၃၀ မြို့နယ် အပြည့်အစုံ + အပြန်အလှန်မြေပုံ
             </span>
 
+            <button
+              type="button"
+              onClick={() => setIsLlmModalOpen(true)}
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-gradient-to-r from-amber-600 to-amber-800 hover:from-amber-700 hover:to-amber-900 text-white rounded-lg text-xs font-semibold shadow-xs transition-all cursor-pointer"
+            >
+              <Bot className="w-3.5 h-3.5 text-amber-200" />
+              <span>AI အတွက် ကူးယူရန်</span>
+            </button>
+
             <Link
               href={printUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-gradient-to-r from-amber-700 to-amber-900 hover:from-amber-800 hover:to-amber-950 text-white rounded-lg text-xs font-semibold shadow-sm transition-all"
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-slate-900 hover:bg-slate-800 text-white rounded-lg text-xs font-semibold shadow-xs transition-all"
             >
               <Printer className="w-3.5 h-3.5" />
               <span>ဇာတာစာရွက် ထုတ်ရန်</span>
@@ -123,15 +134,26 @@ export default function Home() {
                 </p>
               </div>
 
-              <Link
-                href={printUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-amber-800 hover:bg-amber-900 text-white rounded-lg text-xs font-semibold shadow-xs transition-colors shrink-0"
-              >
-                <Printer className="w-3.5 h-3.5" />
-                <span>A4 ဇာတာစာရွက်</span>
-              </Link>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setIsLlmModalOpen(true)}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-gradient-to-r from-amber-700 to-amber-900 hover:from-amber-800 hover:to-amber-950 text-white rounded-lg text-xs font-semibold shadow-xs transition-colors shrink-0 cursor-pointer"
+                >
+                  <Bot className="w-3.5 h-3.5 text-amber-200" />
+                  <span>AI Prompt ကူးယူရန်</span>
+                </button>
+
+                <Link
+                  href={printUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-slate-900 hover:bg-slate-800 text-white rounded-lg text-xs font-semibold shadow-xs transition-colors shrink-0"
+                >
+                  <Printer className="w-3.5 h-3.5" />
+                  <span>A4 ဇာတာစာရွက်</span>
+                </Link>
+              </div>
             </div>
 
             <ZataChartSvg
@@ -166,6 +188,16 @@ export default function Home() {
           Myanmar Astronomy Horoscope (Surya Siddhanta) • Open Source
         </p>
       </footer>
+
+      {/* AI / LLM Export Modal */}
+      <LlmExportModal
+        isOpen={isLlmModalOpen}
+        onClose={() => setIsLlmModalOpen(false)}
+        result={result}
+        nativeName={formData.name}
+        gender={formData.gender}
+        cityName={formData.cityName}
+      />
     </div>
   );
 }

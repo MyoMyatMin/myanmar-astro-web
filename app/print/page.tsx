@@ -41,7 +41,12 @@ function PrintCertificateContent() {
 
   return (
     <div className="min-h-screen bg-slate-100/60 pb-12 print:bg-white print:pb-0">
-      <PrintActionBar nativeName={name} />
+      <PrintActionBar
+        nativeName={name}
+        gender={gender}
+        cityName={cityName}
+        result={result}
+      />
 
       <div className="max-w-5xl mx-auto px-2 sm:px-4 py-6 print:p-0">
         <ZataCertificate

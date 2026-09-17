@@ -5,11 +5,12 @@
 import {
   NAKSHATRAS,
   ZODIAC_SIGNS,
+  PLANETS,
   MAHABOTE_HOUSES,
   WEEKDAYS,
   DEG_TO_RAD,
 } from "./constants";
-import { DegreeMinuteSecond } from "./types";
+import { DegreeMinuteSecond, VargaPosition } from "./types";
 
 /**
  * Converts decimal degrees to degrees, minutes, and seconds.
@@ -141,4 +142,110 @@ export function calculateMahabote(myanmarYear: number, weekdayIndex: number): st
 export function getDayLord(weekdayIndex: number): string {
   const norm = ((weekdayIndex % 7) + 7) % 7;
   return WEEKDAYS[norm].nameMy;
+}
+
+/**
+ * Calculates D9 / Navamsa (နဝင်း):
+ * Each sign (30°) is divided into 9 divisions of 3° 20' (3.333333°).
+ * Traditional Parashara & Myanmar SS rule (from Kdata2.bas:L123-145):
+ * - Fire signs (Aries 0, Leo 4, Sagittarius 8): starts from Aries (0)
+ * - Earth signs (Taurus 1, Virgo 5, Capricorn 9): starts from Capricorn (9)
+ * - Air signs (Gemini 2, Libra 6, Aquarius 10): starts from Libra (6)
+ * - Water signs (Cancer 3, Scorpio 7, Pisces 11): starts from Cancer (3)
+ */
+export function calculateNavamsa(signIndex: number, degreeInSign: number): VargaPosition {
+  let startSign = 0;
+  if (signIndex === 0 || signIndex === 4 || signIndex === 8) {
+    startSign = 0; // Aries
+  } else if (signIndex === 1 || signIndex === 5 || signIndex === 9) {
+    startSign = 9; // Capricorn
+  } else if (signIndex === 2 || signIndex === 6 || signIndex === 10) {
+    startSign = 6; // Libra
+  } else {
+    startSign = 3; // Cancer
+  }
+
+  const part = Math.min(Math.floor(degreeInSign / (30 / 9)), 8);
+  const targetSignIndex = (startSign + part) % 12;
+  const targetSign = ZODIAC_SIGNS[targetSignIndex];
+  const ruler = PLANETS.find((p) => p.id === targetSign.rulerId);
+
+  return {
+    division: 9,
+    divisionNumber: part + 1,
+    signIndex: targetSignIndex,
+    signNameEn: targetSign.nameEn,
+    signNameMy: targetSign.nameMy,
+    lordMy: ruler ? ruler.nameMy : "",
+  };
+}
+
+/**
+ * Calculates D10 / Dashamsa (ဒသမင်း - Profession, Career & Status):
+ * Each sign (30°) is divided into 10 divisions of 3°.
+ * - Odd signs: starts from the sign itself
+ * - Even signs: starts from the 9th sign from it
+ */
+export function calculateDashamsa(signIndex: number, degreeInSign: number): VargaPosition {
+  const isOddSign = signIndex % 2 === 0; // Aries (0) is 1st (odd)
+  const startSign = isOddSign ? signIndex : (signIndex + 8) % 12;
+  const part = Math.min(Math.floor(degreeInSign / 3), 9);
+  const targetSignIndex = (startSign + part) % 12;
+  const targetSign = ZODIAC_SIGNS[targetSignIndex];
+  const ruler = PLANETS.find((p) => p.id === targetSign.rulerId);
+
+  return {
+    division: 10,
+    divisionNumber: part + 1,
+    signIndex: targetSignIndex,
+    signNameEn: targetSign.nameEn,
+    signNameMy: targetSign.nameMy,
+    lordMy: ruler ? ruler.nameMy : "",
+  };
+}
+
+/**
+ * Calculates D7 / Saptamsa (သတ္တမင်း - Children & Family Lineage):
+ * Each sign (30°) is divided into 7 divisions of ~4° 17' 8.57".
+ * - Odd signs: starts from the sign itself
+ * - Even signs: starts from the 7th sign from it
+ */
+export function calculateSaptamsa(signIndex: number, degreeInSign: number): VargaPosition {
+  const isOddSign = signIndex % 2 === 0;
+  const startSign = isOddSign ? signIndex : (signIndex + 6) % 12;
+  const part = Math.min(Math.floor(degreeInSign / (30 / 7)), 6);
+  const targetSignIndex = (startSign + part) % 12;
+  const targetSign = ZODIAC_SIGNS[targetSignIndex];
+  const ruler = PLANETS.find((p) => p.id === targetSign.rulerId);
+
+  return {
+    division: 7,
+    divisionNumber: part + 1,
+    signIndex: targetSignIndex,
+    signNameEn: targetSign.nameEn,
+    signNameMy: targetSign.nameMy,
+    lordMy: ruler ? ruler.nameMy : "",
+  };
+}
+
+/**
+ * Calculates D12 / Dwadashamsa (ဒွာဒသမင်း - Parents, Lineage & Heritage):
+ * Each sign (30°) is divided into 12 divisions of 2° 30'.
+ * - Starts from the sign itself
+ */
+export function calculateDwadashamsa(signIndex: number, degreeInSign: number): VargaPosition {
+  const startSign = signIndex;
+  const part = Math.min(Math.floor(degreeInSign / 2.5), 11);
+  const targetSignIndex = (startSign + part) % 12;
+  const targetSign = ZODIAC_SIGNS[targetSignIndex];
+  const ruler = PLANETS.find((p) => p.id === targetSign.rulerId);
+
+  return {
+    division: 12,
+    divisionNumber: part + 1,
+    signIndex: targetSignIndex,
+    signNameEn: targetSign.nameEn,
+    signNameMy: targetSign.nameMy,
+    lordMy: ruler ? ruler.nameMy : "",
+  };
 }

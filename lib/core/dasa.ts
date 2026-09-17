@@ -5,7 +5,7 @@
 
 import { VIMSHOTTARI_DASA_LORDS } from "./constants";
 import { calculateNakshatra } from "./astrology";
-import { DasaBalance, DasaPeriod, AntardasaPeriod } from "./types";
+import { DasaBalance, DasaPeriod, AntardasaPeriod, PratyantardasaPeriod } from "./types";
 
 /**
  * Calculates the Vimshottari Dasa balance at birth and generates the 120-year timeline.
@@ -19,6 +19,8 @@ export function calculateVimshottariDasa(
   balance: DasaBalance;
   timeline: DasaPeriod[];
   currentDasa?: DasaPeriod;
+  currentAntardasa?: AntardasaPeriod;
+  currentPratyantardasa?: PratyantardasaPeriod;
 } {
   const nakshatra = calculateNakshatra(moonLongitude);
 
@@ -76,6 +78,29 @@ export function calculateVimshottariDasa(
       const subDays = Math.round(adjustedSubYears * 365.25);
       const subEndDate = new Date(subStartDate.getTime() + subDays * 24 * 60 * 60 * 1000);
 
+      // Generate Pratyantardasas (3rd-level sub-sub-periods)
+      const pratyantardasas: PratyantardasaPeriod[] = [];
+      let pratStartDate = new Date(subStartDate.getTime());
+
+      for (let k = 0; k < 9; k++) {
+        const pratIdx = (subIdx + k) % 9;
+        const pratLord = VIMSHOTTARI_DASA_LORDS[pratIdx];
+        // Formula: (Antardasa duration in days * Pratyantardasa lord years) / 120
+        const pratDurationDays = Math.max(1, Math.round((subDays * pratLord.years) / 120));
+        const pratEndDate = new Date(pratStartDate.getTime() + pratDurationDays * 24 * 60 * 60 * 1000);
+
+        pratyantardasas.push({
+          subLordId: pratLord.id,
+          subLordNameEn: pratLord.nameEn,
+          subLordNameMy: pratLord.nameMy,
+          startDate: pratStartDate.toISOString().split("T")[0],
+          endDate: pratEndDate.toISOString().split("T")[0],
+          durationDays: pratDurationDays,
+        });
+
+        pratStartDate = new Date(pratEndDate.getTime());
+      }
+
       antardasas.push({
         subLordId: subLord.id,
         subLordNameEn: subLord.nameEn,
@@ -83,6 +108,7 @@ export function calculateVimshottariDasa(
         startDate: subStartDate.toISOString().split("T")[0],
         endDate: subEndDate.toISOString().split("T")[0],
         durationMonths: Math.round(adjustedSubYears * 12 * 10) / 10,
+        pratyantardasas,
       });
 
       subStartDate = new Date(subEndDate.getTime());
@@ -104,17 +130,44 @@ export function calculateVimshottariDasa(
     currentAge = endAge;
   }
 
-  // Find currently active Dasa based on today's date
+  // Find currently active Mahadasa, Antardasa, and Pratyantardasa based on today's date
   const now = new Date();
-  const currentDasa = timeline.find((d) => {
+  let currentDasa: DasaPeriod | undefined;
+  let currentAntardasa: AntardasaPeriod | undefined;
+  let currentPratyantardasa: PratyantardasaPeriod | undefined;
+
+  for (const d of timeline) {
     const start = new Date(d.startDate);
     const end = new Date(d.endDate);
-    return now >= start && now <= end;
-  });
+    if (now >= start && now <= end) {
+      currentDasa = d;
+      for (const a of d.antardasas) {
+        const aStart = new Date(a.startDate);
+        const aEnd = new Date(a.endDate);
+        if (now >= aStart && now <= aEnd) {
+          currentAntardasa = a;
+          if (a.pratyantardasas) {
+            for (const p of a.pratyantardasas) {
+              const pStart = new Date(p.startDate);
+              const pEnd = new Date(p.endDate);
+              if (now >= pStart && now <= pEnd) {
+                currentPratyantardasa = p;
+                break;
+              }
+            }
+          }
+          break;
+        }
+      }
+      break;
+    }
+  }
 
   return {
     balance,
     timeline,
     currentDasa,
+    currentAntardasa,
+    currentPratyantardasa,
   };
 }

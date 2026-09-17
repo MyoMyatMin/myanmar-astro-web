@@ -16,6 +16,7 @@ export * from "./planets";
 export * from "./lagna";
 export * from "./dasa";
 export * from "./astrology";
+export * from "./export-llm";
 
 /**
  * Computes a complete Myanmar astronomical horoscope from birth date, time, and coordinates.
@@ -99,5 +100,7 @@ export function calculateHoroscope(input: AstroInput): HoroscopeResult {
     dasaBalance: dasaRes.balance,
     dasaTimeline: dasaRes.timeline,
     currentDasaLord: dasaRes.currentDasa,
+    currentAntardasa: dasaRes.currentAntardasa,
+    currentPratyantardasa: dasaRes.currentPratyantardasa,
   };
 }

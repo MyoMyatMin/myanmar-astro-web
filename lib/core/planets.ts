@@ -18,6 +18,10 @@ import {
   calculateNakshatra,
   calculateDrekkana,
   calculateHora,
+  calculateNavamsa,
+  calculateDashamsa,
+  calculateSaptamsa,
+  calculateDwadashamsa,
 } from "./astrology";
 import { PlanetPosition } from "./types";
 
@@ -299,6 +303,10 @@ export function calculatePlanetaryPositions(
     const nakshatra = calculateNakshatra(totalDeg);
     const drekkana = calculateDrekkana(signIndex, degInSign);
     const hora = calculateHora(signIndex, degInSign);
+    const navamsa = calculateNavamsa(signIndex, degInSign);
+    const dashamsa = calculateDashamsa(signIndex, degInSign);
+    const saptamsa = calculateSaptamsa(signIndex, degInSign);
+    const dwadashamsa = calculateDwadashamsa(signIndex, degInSign);
 
     planets.push({
       id: planetDef.id,
@@ -319,6 +327,10 @@ export function calculatePlanetaryPositions(
       drekkana: drekkana.drekkana,
       drekkanaLordMy: drekkana.lordNameMy,
       horaLordMy: hora.lordNameMy,
+      navamsa,
+      dashamsa,
+      saptamsa,
+      dwadashamsa,
     });
   }
 
