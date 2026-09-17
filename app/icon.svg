@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stopColor="#92400e" />
+      <stop offset="100%" stopColor="#451a03" />
+    </linearGradient>
+    <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stopColor="#fef08a" />
+      <stop offset="50%" stopColor="#f59e0b" />
+      <stop offset="100%" stopColor="#b45309" />
+    </linearGradient>
+  </defs>
+
+  <!-- Outer Rounded Shield -->
+  <rect width="512" height="512" rx="110" fill="url(#bgGrad)" />
+
+  <!-- Inner Gold Border -->
+  <rect x="24" y="24" width="464" height="464" rx="90" fill="none" stroke="url(#goldGrad)" stroke-width="10" opacity="0.85" />
+
+  <!-- 12-Rays Celestial Sun Disk -->
+  <g transform="translate(256, 256)">
+    <!-- 12 Radiating Rays representing 12 Zodiac Houses -->
+    <g stroke="url(#goldGrad)" stroke-width="8" stroke-linecap="round" opacity="0.75">
+      <line x1="0" y1="-170" x2="0" y2="-205" />
+      <line x1="85" y1="-147" x2="102" y2="-177" />
+      <line x1="147" y1="-85" x2="177" y2="-102" />
+      <line x1="170" y1="0" x2="205" y2="0" />
+      <line x1="147" y1="85" x2="177" y2="102" />
+      <line x1="85" y1="147" x2="102" y2="177" />
+      <line x1="0" y1="170" x2="0" y2="205" />
+      <line x1="-85" y1="147" x2="-102" y2="177" />
+      <line x1="-147" y1="85" x2="-177" y2="102" />
+      <line x1="-170" y1="0" x2="-205" y2="0" />
+      <line x1="-147" y1="-85" x2="-177" y2="-102" />
+      <line x1="-85" y1="-147" x2="-102" y2="-177" />
+    </g>
+
+    <!-- Center Ring -->
+    <circle r="140" fill="none" stroke="url(#goldGrad)" stroke-width="12" />
+    <circle r="115" fill="#78350f" stroke="url(#goldGrad)" stroke-width="4" opacity="0.9" />
+
+    <!-- Center Sacred Astrological Glyph / Burmese Sun Symbol '၁' -->
+    <text
+      x="0"
+      y="48"
+      text-anchor="middle"
+      fill="url(#goldGrad)"
+      font-family="'Pyidaungsu', 'Noto Sans Myanmar', sans-serif"
+      font-size="145"
+      font-weight="bold"
+    >
+      ၁
+    </text>
+  </g>
+</svg>
