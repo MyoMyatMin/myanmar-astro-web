@@ -7,6 +7,8 @@ import { ChevronDown, ChevronUp, Clock, Sparkles } from "lucide-react";
 interface DasaTimelineProps {
   periods: DasaPeriod[];
   birthYear: number;
+  birthMonth?: number;
+  birthDay?: number;
 }
 
 const PLANET_COLORS: Record<string, { bg: string; border: string; text: string; bar: string }> = {
@@ -21,13 +23,34 @@ const PLANET_COLORS: Record<string, { bg: string; border: string; text: string; 
   Mercury: { bg: "bg-emerald-50", border: "border-emerald-200", text: "text-emerald-900", bar: "bg-emerald-500" },
 };
 
-export default function DasaTimeline({ periods, birthYear }: DasaTimelineProps) {
+export default function DasaTimeline({
+  periods,
+  birthYear,
+  birthMonth = 1,
+  birthDay = 1,
+}: DasaTimelineProps) {
   const [selectedPeriodIndex, setSelectedPeriodIndex] = useState<number | null>(null);
 
-  // Calculate current date and age
+  // Calculate exact current date and age
   const now = new Date();
-  const currentYear = now.getFullYear() + now.getMonth() / 12 + now.getDate() / 365.25;
-  const currentAge = Math.max(0, currentYear - birthYear);
+  const birthDate = new Date(birthYear, birthMonth - 1, birthDay);
+
+  let years = now.getFullYear() - birthDate.getFullYear();
+  let months = now.getMonth() - birthDate.getMonth();
+  let days = now.getDate() - birthDate.getDate();
+
+  if (days < 0) {
+    months -= 1;
+    const prevMonthDays = new Date(now.getFullYear(), now.getMonth(), 0).getDate();
+    days += prevMonthDays;
+  }
+  if (months < 0) {
+    years -= 1;
+    months += 12;
+  }
+
+  const ageDecimal = Math.max(0, years + months / 12 + days / 365.25);
+  const ageDisplay = `${years} နှစ်၊ ${months} လ (${ageDecimal.toFixed(1)} နှစ်)`;
 
   return (
     <div className="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-sm space-y-6">
@@ -40,7 +63,7 @@ export default function DasaTimeline({ periods, birthYear }: DasaTimelineProps) 
         </div>
         <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-amber-100/70 text-amber-900 rounded-full text-xs font-semibold">
           <Sparkles className="w-3.5 h-3.5 text-amber-700" />
-          <span>လက်ရှိအသက်: {currentAge.toFixed(1)} နှစ်</span>
+          <span>လက်ရှိအသက်: {ageDisplay}</span>
         </div>
       </div>
 
@@ -51,7 +74,7 @@ export default function DasaTimeline({ periods, birthYear }: DasaTimelineProps) 
             const widthPct = (period.durationYears / 120) * 100;
             const color = PLANET_COLORS[period.lordNameEn] || PLANET_COLORS.Sun;
             const isSelected = selectedPeriodIndex === idx;
-            const isCurrent = currentAge >= period.startAge && currentAge < period.endAge;
+            const isCurrent = now >= new Date(period.startDate) && now <= new Date(period.endDate);
 
             return (
               <button
@@ -101,7 +124,7 @@ export default function DasaTimeline({ periods, birthYear }: DasaTimelineProps) 
             {periods.map((period, idx) => {
               const color = PLANET_COLORS[period.lordNameEn] || PLANET_COLORS.Sun;
               const isSelected = selectedPeriodIndex === idx;
-              const isCurrent = currentAge >= period.startAge && currentAge < period.endAge;
+              const isCurrent = now >= new Date(period.startDate) && now <= new Date(period.endDate);
 
               return (
                 <tr

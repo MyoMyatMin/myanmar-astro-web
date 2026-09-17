@@ -170,6 +170,8 @@ export default function Home() {
           <DasaTimeline
             periods={result.dasaTimeline}
             birthYear={formData.year}
+            birthMonth={formData.month}
+            birthDay={formData.day}
           />
         </div>
 
