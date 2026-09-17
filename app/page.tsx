@@ -6,7 +6,8 @@ import BirthDataForm, { type BirthFormData } from "@/components/form/BirthDataFo
 import ZataChartSvg from "@/components/chart/ZataChartSvg";
 import DasaTimeline from "@/components/dasa/DasaTimeline";
 import PlanetaryTable from "@/components/chart/PlanetaryTable";
-import { Sparkles, Moon, Sun, BookOpen } from "lucide-react";
+import Link from "next/link";
+import { Sparkles, Moon, Sun, BookOpen, Printer } from "lucide-react";
 
 export default function Home() {
   const [formData, setFormData] = useState<BirthFormData>({
@@ -48,6 +49,8 @@ export default function Home() {
     }, 200);
   };
 
+  const printUrl = `/print?name=${encodeURIComponent(formData.name)}&gender=${formData.gender}&year=${formData.year}&month=${formData.month}&day=${formData.day}&hour=${formData.hour}&minute=${formData.minute}&cityName=${encodeURIComponent(formData.cityName)}&lat=${formData.latitude}&lon=${formData.longitude}&tz=${formData.tzOffset}`;
+
   return (
     <div className="min-h-screen bg-gradient-to-b from-slate-50 via-amber-50/20 to-slate-100 text-slate-900 pb-16">
       {/* Header Bar */}
@@ -67,11 +70,21 @@ export default function Home() {
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-3">
             <span className="hidden md:inline-flex items-center gap-1.5 px-3 py-1 bg-amber-100 text-amber-900 rounded-full text-xs font-medium">
               <Sparkles className="w-3.5 h-3.5 text-amber-700" />
               ၃၃၀ မြို့နယ် အပြည့်အစုံ + အပြန်အလှန်မြေပုံ
             </span>
+
+            <Link
+              href={printUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-gradient-to-r from-amber-700 to-amber-900 hover:from-amber-800 hover:to-amber-950 text-white rounded-lg text-xs font-semibold shadow-sm transition-all"
+            >
+              <Printer className="w-3.5 h-3.5" />
+              <span>ဇာတာစာရွက် ထုတ်ရန်</span>
+            </Link>
           </div>
         </div>
       </header>
@@ -100,7 +113,7 @@ export default function Home() {
 
           {/* Right Column: Traditional Myanmar 12-House Square Chart (7 cols) */}
           <div className="lg:col-span-7 flex flex-col items-center space-y-4">
-            <div className="w-full border-b border-slate-200 pb-2 flex items-center justify-between">
+            <div className="w-full border-b border-slate-200 pb-2 flex items-center justify-between gap-2">
               <div>
                 <h2 className="text-lg font-bold text-slate-800">
                   ရာသီစက် ဇာတာခွင် (Traditional Horoscope Chart)
@@ -109,6 +122,16 @@ export default function Home() {
                   အကွက်များကို နှိပ်၍ ဂြိုဟ်တို့၏ တည်နေရာ အသေးစိတ်ကို ကြည့်ရှုနိုင်ပါသည်
                 </p>
               </div>
+
+              <Link
+                href={printUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-amber-800 hover:bg-amber-900 text-white rounded-lg text-xs font-semibold shadow-xs transition-colors shrink-0"
+              >
+                <Printer className="w-3.5 h-3.5" />
+                <span>A4 ဇာတာစာရွက်</span>
+              </Link>
             </div>
 
             <ZataChartSvg
