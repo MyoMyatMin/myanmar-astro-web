@@ -78,7 +78,8 @@ describe("Surya Siddhanta Astronomical Engine", () => {
     expect(result.lagna.nameMy).toBe("လဂ်");
     expect(result.ayanamsha).toBeGreaterThan(0);
     expect(result.myanmarYear).toBe(1357);
-    expect(result.mahabote).toBeDefined();
+    // 1357 ME is 6-remainder. Monday is Marana (မရဏ)
+    expect(result.mahabote).toBe("မရဏ");
     expect(result.dayLordNameMy).toBe("တနင်္လာ");
 
     // Check all planets have valid degrees [0, 360)
@@ -88,5 +89,21 @@ describe("Surya Siddhanta Astronomical Engine", () => {
       expect(p.signIndex).toBeGreaterThanOrEqual(0);
       expect(p.signIndex).toBeLessThan(12);
     }
+  });
+
+  it("calculates traditional Mahabote across different year remainders", async () => {
+    const { calculateMahabote } = await import("../lib/core/astrology");
+    // 1357 ME = 6-remainder
+    expect(calculateMahabote(1357, 0)).toBe("သိုက်");   // Sunday (1)
+    expect(calculateMahabote(1357, 1)).toBe("မရဏ");   // Monday (2)
+    expect(calculateMahabote(1357, 2)).toBe("အဓိပတိ"); // Tuesday (3)
+    expect(calculateMahabote(1357, 3)).toBe("ရာဇ");    // Wednesday (4)
+    expect(calculateMahabote(1357, 4)).toBe("အထွန်း");  // Thursday (5)
+    expect(calculateMahabote(1357, 5)).toBe("ဘင်္ဂ");    // Friday (6)
+    expect(calculateMahabote(1357, 6)).toBe("ပုတိ");    // Saturday (7)
+
+    // 1352 ME = 1-remainder
+    expect(calculateMahabote(1352, 0)).toBe("ဘင်္ဂ");    // Sunday starts at Binga
+    expect(calculateMahabote(1352, 1)).toBe("ပုတိ");    // Monday at Puti
   });
 });

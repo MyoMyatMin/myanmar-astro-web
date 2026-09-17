@@ -121,13 +121,18 @@ export function calculateHora(signIndex: number, degreeInSign: number): {
 
 /**
  * Computes Myanmar Mahabote (မဟာဘုတ် ၇ ဌာန):
- * Formula: Myanmar Year % 7.
+ * Traditional formula based on Year Remainder (သက္ကရာဇ် အကြွင်း) and Weekday Number:
+ * 1. Year Remainder R = Myanmar Year mod 7
+ * 2. Day Number D (Sun=1, Mon=2, Tue=3, Wed=4, Thu=5, Fri=6, Sat=7)
+ * 3. House Index = ((D - R) mod 7 + 7) mod 7
+ * Ordered by traditional ဥဿာစိန် cycle: [ဘင်္ဂ, ပုတိ, သိုက်, မရဏ, အဓိပတိ, ရာဇ, အထွန်း]
  */
 export function calculateMahabote(myanmarYear: number, weekdayIndex: number): string {
-  // Traditional formula: (Myanmar Era - Weekday offset) mod 7
-  // Weekday values: Sun=1, Mon=2, Tue=3, Wed=4, Thu=5, Fri=6, Sat=0
-  const remainder = ((myanmarYear - weekdayIndex) % 7 + 7) % 7;
-  return MAHABOTE_HOUSES[remainder] || MAHABOTE_HOUSES[0];
+  // Map JavaScript weekdayIndex (0=Sun, 1=Mon, ..., 6=Sat) to traditional day number (1=Sun ... 7=Sat)
+  const dayNumber = weekdayIndex === 0 ? 1 : weekdayIndex + 1;
+  const yearRemainder = ((myanmarYear % 7) + 7) % 7;
+  const houseIndex = (((dayNumber - yearRemainder) % 7) + 7) % 7;
+  return MAHABOTE_HOUSES[houseIndex];
 }
 
 /**

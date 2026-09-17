@@ -98,13 +98,13 @@ export const WEEKDAYS = [
   { index: 6, nameEn: "Saturday", nameMy: "စနေ", lord: "စနေ" },
 ] as const;
 
-// Myanmar Mahabote Houses (မဟာဘုတ် ၇ ဌာန)
+// Myanmar Mahabote Houses (မဟာဘုတ် ၇ ဌာန ဥဿာစိန် စဉ်ဆက်)
 export const MAHABOTE_HOUSES = [
   "ဘင်္ဂ",
-  "အထွန်း",
-  "ရာဇ",
-  "အဓိပတိ",
-  "မရဏ",
-  "သိုက်",
   "ပုတိ",
+  "သိုက်",
+  "မရဏ",
+  "အဓိပတိ",
+  "ရာဇ",
+  "အထွန်း",
 ] as const;
