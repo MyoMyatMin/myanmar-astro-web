@@ -12,15 +12,15 @@ interface DasaTimelineProps {
 }
 
 const PLANET_COLORS: Record<string, { bg: string; border: string; text: string; bar: string }> = {
-  Ketu: { bg: "bg-slate-100", border: "border-slate-300", text: "text-slate-800", bar: "bg-slate-400" },
-  Venus: { bg: "bg-pink-50", border: "border-pink-200", text: "text-pink-900", bar: "bg-pink-400" },
-  Sun: { bg: "bg-amber-50", border: "border-amber-300", text: "text-amber-900", bar: "bg-amber-500" },
-  Moon: { bg: "bg-sky-50", border: "border-sky-200", text: "text-sky-900", bar: "bg-sky-400" },
-  Mars: { bg: "bg-red-50", border: "border-red-200", text: "text-red-900", bar: "bg-red-500" },
-  Rahu: { bg: "bg-indigo-50", border: "border-indigo-200", text: "text-indigo-900", bar: "bg-indigo-500" },
-  Jupiter: { bg: "bg-yellow-50", border: "border-yellow-300", text: "text-yellow-950", bar: "bg-yellow-500" },
-  Saturn: { bg: "bg-blue-50", border: "border-blue-200", text: "text-blue-950", bar: "bg-blue-600" },
-  Mercury: { bg: "bg-emerald-50", border: "border-emerald-200", text: "text-emerald-900", bar: "bg-emerald-500" },
+  Ketu: { bg: "bg-slate-100", border: "border-slate-300", text: "text-slate-800", bar: "bg-slate-500" },
+  Venus: { bg: "bg-fuchsia-50", border: "border-fuchsia-200", text: "text-fuchsia-950", bar: "bg-fuchsia-600" },
+  Sun: { bg: "bg-orange-50", border: "border-orange-300", text: "text-orange-950", bar: "bg-orange-500" },
+  Moon: { bg: "bg-cyan-50", border: "border-cyan-200", text: "text-cyan-950", bar: "bg-cyan-500" },
+  Mars: { bg: "bg-rose-50", border: "border-rose-200", text: "text-rose-950", bar: "bg-rose-600" },
+  Rahu: { bg: "bg-violet-50", border: "border-violet-200", text: "text-violet-950", bar: "bg-violet-600" },
+  Jupiter: { bg: "bg-amber-50", border: "border-amber-300", text: "text-amber-950", bar: "bg-amber-500" },
+  Saturn: { bg: "bg-blue-50", border: "border-blue-200", text: "text-blue-950", bar: "bg-blue-700" },
+  Mercury: { bg: "bg-teal-50", border: "border-teal-200", text: "text-teal-950", bar: "bg-teal-600" },
 };
 
 export default function DasaTimeline({
@@ -53,11 +53,11 @@ export default function DasaTimeline({
   const ageDisplay = `${years} နှစ်၊ ${months} လ (${ageDecimal.toFixed(1)} နှစ်)`;
 
   return (
-    <div className="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-sm space-y-6">
+    <div className="bg-white/90 rounded-2xl p-4 sm:p-6 border border-slate-200 shadow-xs space-y-5 sm:space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-4">
-        <div className="flex items-center gap-2">
-          <Clock className="w-5 h-5 text-amber-700" />
-          <h3 className="font-bold text-slate-800 text-lg">
+        <div className="flex min-w-0 items-start gap-2 sm:items-center">
+          <Clock className="mt-0.5 w-5 h-5 shrink-0 text-amber-700 sm:mt-0" />
+          <h3 className="font-bold text-slate-800 text-base sm:text-lg">
             ၁၂၀ နှစ်တာ ဝိံသောတ္တရီ မဟာဒဿာ အစဉ်အတန်း (120-Year Vimshottari Dasa)
           </h3>
         </div>
@@ -99,15 +99,74 @@ export default function DasaTimeline({
           })}
         </div>
 
-        <div className="flex justify-between text-[11px] text-slate-500 px-1 font-mono">
-          <span>မွေးဖွားချိန် (Age 0)</span>
-          <span>၆၀ နှစ် (Age 60)</span>
-          <span>၁၂၀ နှစ် (Age 120)</span>
+        <div className="flex justify-between text-[10px] sm:text-[11px] text-slate-500 px-1 font-mono">
+          <span><span className="hidden sm:inline">မွေးဖွားချိန် </span>(Age 0)</span>
+          <span>Age 60</span>
+          <span>Age 120</span>
+        </div>
+
+        <div className="flex gap-x-3 gap-y-1.5 overflow-x-auto pb-1 text-[10px] text-slate-600 no-scrollbar sm:flex-wrap" aria-label="Dasa planet color legend">
+          {periods.map((period, idx) => {
+            const color = PLANET_COLORS[period.lordNameEn] || PLANET_COLORS.Sun;
+            return (
+              <span key={`${period.lordNameEn}-legend-${idx}`} className="inline-flex shrink-0 items-center gap-1.5">
+                <span className={`h-2.5 w-2.5 rounded-full ${color.bar}`} aria-hidden="true" />
+                {period.lordNameMy} <span className="text-slate-400">({period.lordNameEn})</span>
+              </span>
+            );
+          })}
         </div>
       </div>
 
-      {/* 2. Dasa Periods Table */}
-      <div className="overflow-x-auto">
+      {/* 2a. Dasa Period Cards (mobile) */}
+      <div className="space-y-2 sm:hidden">
+        {periods.map((period, idx) => {
+          const color = PLANET_COLORS[period.lordNameEn] || PLANET_COLORS.Sun;
+          const isSelected = selectedPeriodIndex === idx;
+          const isCurrent = now >= new Date(period.startDate) && now <= new Date(period.endDate);
+
+          return (
+            <button
+              key={period.lordNameEn + idx}
+              type="button"
+              onClick={() => setSelectedPeriodIndex(isSelected ? null : idx)}
+              className={`w-full rounded-xl border p-3 text-left transition-colors ${
+                isCurrent
+                  ? "border-amber-300 bg-amber-50"
+                  : isSelected
+                  ? "border-slate-300 bg-slate-50"
+                  : "border-slate-200 bg-white"
+              }`}
+            >
+              <div className="flex items-center justify-between gap-3">
+                <div className="flex min-w-0 items-center gap-2">
+                  <span className={`h-3 w-3 shrink-0 rounded-full ${color.bar}`} />
+                  <span className="truncate text-sm font-semibold text-slate-800">
+                    {period.lordNameMy} ({period.lordNameEn})
+                  </span>
+                </div>
+                <div className="flex shrink-0 items-center gap-2">
+                  {isCurrent && (
+                    <span className="rounded-full border border-amber-300 bg-amber-200 px-2 py-0.5 text-[10px] font-bold text-amber-900">
+                      လက်ရှိ
+                    </span>
+                  )}
+                  {isSelected ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
+                </div>
+              </div>
+              <div className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1 border-t border-slate-200/80 pt-2 text-[11px] text-slate-600">
+                <span>စတင်: <b className="font-mono text-slate-800">{period.startDate.split("T")[0]}</b></span>
+                <span>ဆုံး: <b className="font-mono text-slate-800">{period.endDate.split("T")[0]}</b></span>
+                <span>ကာလ: <b className="text-slate-800">{period.durationYears.toFixed(1)} နှစ်</b></span>
+                <span>အသက်: <b className="text-slate-800">{period.startAge.toFixed(1)}–{period.endAge.toFixed(1)}</b></span>
+              </div>
+            </button>
+          );
+        })}
+      </div>
+
+      {/* 2b. Dasa Periods Table (tablet and desktop) */}
+      <div className="hidden overflow-x-auto sm:block">
         <table className="w-full text-left text-sm border-collapse">
           <thead>
             <tr className="border-b border-slate-200 text-xs font-semibold text-slate-500 bg-slate-50/70">
@@ -130,6 +189,14 @@ export default function DasaTimeline({
                 <tr
                   key={period.lordNameEn + idx}
                   onClick={() => setSelectedPeriodIndex(isSelected ? null : idx)}
+                  onKeyDown={(event) => {
+                    if (event.key === "Enter" || event.key === " ") {
+                      event.preventDefault();
+                      setSelectedPeriodIndex(isSelected ? null : idx);
+                    }
+                  }}
+                  tabIndex={0}
+                  aria-expanded={isSelected}
                   className={`cursor-pointer transition-colors ${
                     isCurrent
                       ? "bg-amber-50/80 font-medium"
@@ -183,8 +250,8 @@ export default function DasaTimeline({
 
       {/* 3. Expandable Antardasa Breakdown */}
       {selectedPeriodIndex !== null && periods[selectedPeriodIndex] && (
-        <div className="bg-slate-50 rounded-xl p-4 border border-slate-200 space-y-3">
-          <div className="flex items-center justify-between border-b border-slate-200 pb-2">
+        <div className="bg-slate-50 rounded-xl p-3 sm:p-4 border border-slate-200 space-y-3">
+          <div className="flex flex-col gap-1 border-b border-slate-200 pb-2 sm:flex-row sm:items-center sm:justify-between">
             <h4 className="font-semibold text-slate-800 text-sm">
               {periods[selectedPeriodIndex].lordNameMy} မဟာဒဿာ အတွင်း စိုးမိုးသော အန္တရဒဿာ (Antardasa Sub-periods)
             </h4>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import {
   X,
   Copy,
@@ -92,6 +92,24 @@ export default function LlmExportModal({
     useState<LlmPromptCategory>("comprehensive");
   const [viewMode, setViewMode] = useState<ViewMode>("formatted");
   const [copied, setCopied] = useState(false);
+  const [copyError, setCopyError] = useState(false);
+
+  useEffect(() => {
+    if (!isOpen) return;
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") onClose();
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [isOpen, onClose]);
 
   // Generate formatted texts reactively
   const markdownText = useMemo(() => {
@@ -119,10 +137,12 @@ export default function LlmExportModal({
   const handleCopy = async () => {
     try {
       await navigator.clipboard.writeText(currentCopyContent);
+      setCopyError(false);
       setCopied(true);
       setTimeout(() => setCopied(false), 2500);
     } catch (err) {
       console.error("Failed to copy:", err);
+      setCopyError(true);
     }
   };
 
@@ -150,20 +170,26 @@ export default function LlmExportModal({
   const allPlanets = [result.lagna, ...result.planets];
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 md:p-6 bg-slate-950/60 backdrop-blur-sm animate-in fade-in duration-200">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-0 backdrop-blur-sm animate-in fade-in duration-200 sm:p-4 md:p-6"
+      onClick={onClose}
+    >
       <div
-        className="relative w-full max-w-4xl max-h-[92vh] flex flex-col bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden"
+        className="relative flex h-[100dvh] w-full max-w-4xl flex-col overflow-hidden border border-slate-200 bg-white shadow-2xl sm:h-auto sm:max-h-[92vh] sm:rounded-2xl"
         onClick={(e) => e.stopPropagation()}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="llm-export-title"
       >
         {/* Header */}
-        <div className="flex items-center justify-between px-5 py-4 border-b border-slate-200 bg-gradient-to-r from-amber-50/70 via-white to-amber-50/30">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-700 to-amber-950 text-white flex items-center justify-center shadow-md shrink-0">
+        <div className="flex items-center justify-between gap-2 border-b border-slate-200 bg-gradient-to-r from-amber-50/70 via-white to-amber-50/30 px-3 py-3 sm:px-5 sm:py-4">
+          <div className="flex min-w-0 items-center gap-2 sm:gap-3">
+            <div className="hidden w-10 h-10 rounded-xl bg-gradient-to-br from-amber-700 to-amber-950 text-white sm:flex items-center justify-center shadow-md shrink-0">
               <Bot className="w-5 h-5 text-amber-200" />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h2 className="text-base sm:text-lg font-bold text-slate-900 leading-snug">
+                <h2 id="llm-export-title" className="text-base sm:text-lg font-bold text-slate-900 leading-snug">
                   AI / LLM အတွက် ဇာတာတော် အချက်အလက် ထုတ်ယူရန်
                 </h2>
                 <span className="hidden sm:inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-200">
@@ -171,7 +197,7 @@ export default function LlmExportModal({
                   100% Lossless
                 </span>
               </div>
-              <p className="text-xs text-slate-500">
+              <p className="hidden text-xs text-slate-500 min-[430px]:block">
                 ChatGPT, Claude, Gemini တို့ထံ ကူးယူထည့်သွင်း၍ ဗေဒင်ဆန်းစစ်ချက် မေးမြန်းနိုင်ပါသည်
               </p>
             </div>
@@ -180,15 +206,22 @@ export default function LlmExportModal({
           <button
             type="button"
             onClick={onClose}
-            className="p-2 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-xl transition-colors cursor-pointer"
+            autoFocus
+            className="shrink-0 p-2 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-xl transition-colors cursor-pointer"
             aria-label="Close dialog"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
+        {copyError && (
+          <div role="alert" className="border-b border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700 sm:px-5">
+            ကူးယူ၍ မရပါ။ Browser clipboard ခွင့်ပြုချက်ကို စစ်ဆေးပြီး ထပ်စမ်းပါ။
+          </div>
+        )}
+
         {/* Focus Selector & Controls Bar */}
-        <div className="px-5 py-3.5 border-b border-slate-200 bg-slate-50/70 space-y-3">
+        <div className="border-b border-slate-200 bg-slate-50/70 px-3 py-3 sm:px-5 sm:py-3.5 space-y-3">
           {/* Top Row: Focus Label & View Mode Tabs */}
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="text-xs font-bold text-slate-700 uppercase tracking-wider">
@@ -196,11 +229,11 @@ export default function LlmExportModal({
             </span>
 
             {/* View Mode Segmented Switch */}
-            <div className="flex items-center p-1 bg-slate-200/70 rounded-xl text-xs font-medium">
+            <div className="flex w-full items-center overflow-x-auto rounded-xl bg-slate-200/70 p-1 text-xs font-medium sm:w-auto">
               <button
                 type="button"
                 onClick={() => setViewMode("formatted")}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg transition-all cursor-pointer ${
+                className={`flex shrink-0 items-center gap-1.5 px-3 py-1.5 rounded-lg transition-all cursor-pointer ${
                   viewMode === "formatted"
                     ? "bg-white text-slate-900 font-bold shadow-xs"
                     : "text-slate-600 hover:text-slate-900"
@@ -212,7 +245,7 @@ export default function LlmExportModal({
               <button
                 type="button"
                 onClick={() => setViewMode("markdown")}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg transition-all cursor-pointer ${
+                className={`flex shrink-0 items-center gap-1.5 px-3 py-1.5 rounded-lg transition-all cursor-pointer ${
                   viewMode === "markdown"
                     ? "bg-white text-slate-900 font-bold shadow-xs"
                     : "text-slate-600 hover:text-slate-900"
@@ -224,7 +257,7 @@ export default function LlmExportModal({
               <button
                 type="button"
                 onClick={() => setViewMode("json")}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg transition-all cursor-pointer ${
+                className={`flex shrink-0 items-center gap-1.5 px-3 py-1.5 rounded-lg transition-all cursor-pointer ${
                   viewMode === "json"
                     ? "bg-white text-slate-900 font-bold shadow-xs"
                     : "text-slate-600 hover:text-slate-900"
@@ -277,15 +310,15 @@ export default function LlmExportModal({
             <span className="font-semibold text-amber-900 shrink-0">
               💡 ဆန်းစစ်မည့် အချက်များ:
             </span>
-            <span className="truncate">{currentCategoryInfo.desc}</span>
+            <span className="line-clamp-2 sm:line-clamp-none">{currentCategoryInfo.desc}</span>
           </div>
         </div>
 
         {/* Content Body Area */}
-        <div className="flex-1 overflow-y-auto p-4 sm:p-6 bg-slate-50/40">
+        <div className="flex-1 overflow-y-auto bg-slate-50/40 p-3 sm:p-6">
           {viewMode === "formatted" ? (
             /* Clean Formatted Document View */
-            <div className="space-y-6 max-w-3xl mx-auto bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-xs text-slate-800">
+            <div className="space-y-5 sm:space-y-6 max-w-3xl mx-auto bg-white p-4 sm:p-8 rounded-xl sm:rounded-2xl border border-slate-200 shadow-xs text-slate-800">
               {/* Native Profile Card */}
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-slate-200">
                 <div>
@@ -299,7 +332,7 @@ export default function LlmExportModal({
                     ဒေသ: {cityName} • မြန်မာသက္ကရာဇ် {result.myanmarYear} ခုနှစ် ({result.mahabote} ဖွား)
                   </p>
                 </div>
-                <div className="text-right sm:border-l sm:border-slate-100 sm:pl-4">
+                <div className="text-left sm:text-right sm:border-l sm:border-slate-100 sm:pl-4">
                   <div className="text-xs text-slate-400 font-medium">လဂ် (Ascendant)</div>
                   <div className="text-base font-bold text-amber-800">
                     {result.lagna.signNameMy} ({result.lagna.dms.formatted})
@@ -330,7 +363,7 @@ export default function LlmExportModal({
                     </span>
                   </div>
                 </div>
-                <div className="text-xs text-amber-900/80 text-right shrink-0">
+                <div className="text-xs text-amber-900/80 text-left sm:text-right sm:shrink-0">
                   <div>မဟာဒသာ ကာလ: {result.currentDasaLord?.startDate} မှ {result.currentDasaLord?.endDate} ထိ</div>
                   <div className="font-semibold text-amber-950">ပြတျန္တရ: {result.currentPratyantardasa?.startDate} မှ {result.currentPratyantardasa?.endDate} ထိ</div>
                 </div>
@@ -437,7 +470,7 @@ export default function LlmExportModal({
         </div>
 
         {/* Modal Action Bar */}
-        <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-3.5 bg-white border-t border-slate-200">
+        <div className="flex flex-col gap-2.5 border-t border-slate-200 bg-white px-3 py-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-3 sm:px-5 sm:py-3.5">
           <div className="text-xs text-slate-500 flex items-center gap-1.5">
             <span className="w-2 h-2 rounded-full bg-emerald-500 inline-block animate-pulse" />
             <span className="hidden sm:inline">
@@ -446,12 +479,12 @@ export default function LlmExportModal({
             <span className="sm:hidden">100% အပြည့်အစုံ</span>
           </div>
 
-          <div className="flex items-center gap-2.5">
+          <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:items-center sm:gap-2.5">
             {/* Download File Button */}
             <button
               type="button"
               onClick={handleDownload}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 border border-slate-300 hover:bg-slate-50 text-slate-700 rounded-xl text-xs font-semibold transition-colors cursor-pointer"
+              className="inline-flex min-h-10 items-center justify-center gap-1.5 px-2 sm:px-3.5 py-2 border border-slate-300 hover:bg-slate-50 text-slate-700 rounded-xl text-[11px] sm:text-xs font-semibold transition-colors cursor-pointer"
             >
               <Download className="w-4 h-4" />
               <span>
@@ -463,10 +496,10 @@ export default function LlmExportModal({
             <button
               type="button"
               onClick={handleCopy}
-              className={`inline-flex items-center gap-2 px-5 py-2 rounded-xl text-xs font-bold text-white shadow-md transition-all cursor-pointer ${
+              className={`inline-flex min-h-10 items-center justify-center gap-1.5 px-2 sm:px-5 py-2 rounded-xl text-[11px] sm:text-xs font-bold text-white shadow-md transition-all cursor-pointer ${
                 copied
                   ? "bg-emerald-600 hover:bg-emerald-700"
-                  : "bg-gradient-to-r from-amber-700 to-amber-900 hover:from-amber-800 hover:to-amber-950"
+                  : "bg-amber-800 hover:bg-amber-900"
               }`}
             >
               {copied ? (

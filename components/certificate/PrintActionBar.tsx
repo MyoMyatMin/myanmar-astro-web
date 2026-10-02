@@ -91,21 +91,21 @@ export default function PrintActionBar({
 
   return (
     <div className="no-print sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm">
-      <div className="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div className="max-w-5xl mx-auto px-3 sm:px-4 py-3 flex flex-col sm:flex-row sm:flex-wrap sm:items-center sm:justify-between gap-3">
         <Link
           href="/"
-          className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-50 text-sm font-medium transition-colors"
+          className="inline-flex min-h-11 w-full items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-50 text-sm font-medium transition-colors sm:w-auto"
         >
           <ArrowLeft className="w-4 h-4" />
           <span>ရှေ့သို့ ပြန်သွားရန် (Back)</span>
         </Link>
 
-        <div className="flex flex-wrap items-center gap-2.5">
+        <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:flex-wrap sm:items-center sm:gap-2.5">
           {/* Direct Browser Print (Supports Vector PDF via Browser Print Dialog) */}
           <button
             type="button"
             onClick={handleBrowserPrint}
-            className="inline-flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-amber-700 to-amber-900 hover:from-amber-800 hover:to-amber-950 text-white rounded-lg text-sm font-medium shadow-sm transition-all"
+            className="col-span-2 inline-flex min-h-11 items-center justify-center gap-2 px-4 py-2 bg-amber-800 hover:bg-amber-900 text-white rounded-lg text-xs sm:text-sm font-medium shadow-sm transition-colors sm:col-auto"
           >
             <Printer className="w-4 h-4" />
             <span>ပရင့်ထုတ်ရန် (Print / Vector PDF)</span>
@@ -116,7 +116,7 @@ export default function PrintActionBar({
             type="button"
             onClick={handleDownloadPdf}
             disabled={isExportingPdf}
-            className="inline-flex items-center gap-2 px-3.5 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-lg text-sm font-medium transition-colors disabled:opacity-50"
+            className="inline-flex min-h-11 items-center justify-center gap-2 px-2 sm:px-3.5 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-lg text-xs sm:text-sm font-medium transition-colors disabled:opacity-50"
           >
             {isExportingPdf ? (
               <Loader2 className="w-4 h-4 animate-spin" />
@@ -131,7 +131,7 @@ export default function PrintActionBar({
             type="button"
             onClick={handleDownloadPng}
             disabled={isExportingPng}
-            className="inline-flex items-center gap-2 px-3.5 py-2 border border-slate-300 hover:bg-slate-50 text-slate-800 rounded-lg text-sm font-medium transition-colors disabled:opacity-50 cursor-pointer"
+            className="inline-flex min-h-11 items-center justify-center gap-2 px-2 sm:px-3.5 py-2 border border-slate-300 hover:bg-slate-50 text-slate-800 rounded-lg text-xs sm:text-sm font-medium transition-colors disabled:opacity-50 cursor-pointer"
           >
             {isExportingPng ? (
               <Loader2 className="w-4 h-4 animate-spin" />
@@ -146,7 +146,7 @@ export default function PrintActionBar({
             <button
               type="button"
               onClick={() => setIsLlmModalOpen(true)}
-              className="inline-flex items-center gap-2 px-3.5 py-2 bg-gradient-to-r from-amber-600 to-amber-800 hover:from-amber-700 hover:to-amber-900 text-white rounded-lg text-sm font-semibold shadow-xs transition-all cursor-pointer"
+              className="col-span-2 inline-flex min-h-11 items-center justify-center gap-2 px-3.5 py-2 bg-amber-700 hover:bg-amber-800 text-white rounded-lg text-xs sm:text-sm font-semibold shadow-xs transition-colors cursor-pointer sm:col-auto"
             >
               <Bot className="w-4 h-4 text-amber-200" />
               <span>AI Prompt ကူးယူရန်</span>

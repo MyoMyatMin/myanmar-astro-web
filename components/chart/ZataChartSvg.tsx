@@ -81,7 +81,7 @@ export default function ZataChartSvg({
 
   return (
     <div className="flex flex-col items-center w-full">
-      <div className="relative w-full max-w-[560px] aspect-square rounded-2xl overflow-hidden shadow-xl border-4 border-amber-900/30 bg-amber-50/20 p-2 sm:p-4">
+      <div className="relative w-full max-w-[560px] aspect-square rounded-xl sm:rounded-2xl overflow-hidden shadow-lg sm:shadow-xl border-2 sm:border-4 border-amber-900/30 bg-amber-50/20 p-1.5 sm:p-4">
         <svg
           viewBox={`0 0 ${chartSize} ${chartSize}`}
           className="w-full h-full font-sans select-none"
@@ -130,9 +130,20 @@ export default function ZataChartSvg({
             return (
               <g
                 key={cell.signIndex}
-                className="cursor-pointer transition-all"
+                className="cursor-pointer transition-all focus:outline-none"
+                role="button"
+                tabIndex={0}
+                aria-pressed={isSelected}
+                aria-label={`${cell.signNameMy} (${cell.signNameEn})၊ ဂြိုဟ် ${housePlanets.length} လုံး${hasLagna ? "၊ လဂ်ရှိသည်" : ""}`}
                 onClick={() => setSelectedHouse(isSelected ? null : cell)}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter" || event.key === " ") {
+                    event.preventDefault();
+                    setSelectedHouse(isSelected ? null : cell);
+                  }
+                }}
               >
+                <title>{`${cell.signNameMy} (${cell.signNameEn}) အကွက် အသေးစိတ်ဖွင့်ရန်`}</title>
                 {/* House Cell Background */}
                 <rect
                   x={x}
@@ -323,7 +334,7 @@ export default function ZataChartSvg({
 
       {/* Interactive House Inspector when a cell is clicked */}
       {selectedHouse && (
-        <div className="mt-4 w-full max-w-[560px] bg-amber-50/80 border border-amber-200 rounded-xl p-4 shadow-sm animate-in fade-in duration-200">
+        <div className="mt-4 w-full max-w-[560px] bg-amber-50/80 border border-amber-200 rounded-xl p-3 sm:p-4 shadow-sm animate-in fade-in duration-200">
           <div className="flex items-center justify-between border-b border-amber-200/60 pb-2 mb-3">
             <span className="font-bold text-amber-950 text-sm">
               {selectedHouse.myanmarNumber}။ {selectedHouse.signNameMy} ({selectedHouse.signNameEn}) အကွက် အသေးစိတ်
@@ -355,7 +366,7 @@ export default function ZataChartSvg({
               return (
                 <div
                   key={p.nameEn}
-                  className="flex items-center justify-between text-xs bg-white/90 p-2.5 rounded-lg border border-amber-100"
+                  className="flex flex-col gap-2 text-xs bg-white/90 p-2.5 rounded-lg border border-amber-100 min-[400px]:flex-row min-[400px]:items-center min-[400px]:justify-between"
                 >
                   <div className="flex items-center gap-2">
                     <span className="w-6 h-6 rounded-full bg-sky-100 text-sky-800 font-bold flex items-center justify-center border border-sky-200">
@@ -370,7 +381,7 @@ export default function ZataChartSvg({
                       </span>
                     )}
                   </div>
-                  <div className="text-right text-slate-600">
+                  <div className="text-left text-slate-600 min-[400px]:text-right">
                     <div className="font-mono font-medium text-slate-800">
                       {p.dms.degrees}° {p.dms.minutes}&apos; {p.dms.seconds}&quot;
                     </div>

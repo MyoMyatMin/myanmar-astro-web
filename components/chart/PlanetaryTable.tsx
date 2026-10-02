@@ -9,15 +9,55 @@ interface PlanetaryTableProps {
 
 export default function PlanetaryTable({ result }: PlanetaryTableProps) {
   return (
-    <div className="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-sm space-y-4">
-      <div className="flex items-center gap-2 border-b border-slate-100 pb-3">
-        <Compass className="w-5 h-5 text-amber-700" />
-        <h3 className="font-bold text-slate-800 text-lg">
+    <div className="bg-white/90 rounded-2xl p-4 sm:p-6 border border-slate-200 shadow-xs space-y-4">
+      <div className="flex items-start gap-2 border-b border-slate-100 pb-3 sm:items-center">
+        <Compass className="mt-0.5 w-5 h-5 shrink-0 text-amber-700 sm:mt-0" />
+        <h3 className="font-bold text-slate-800 text-base sm:text-lg">
           ဂြိုဟ်တို့၏ တည်နေရာ အသေးစိတ်ဇယား (Planetary Positions)
         </h3>
       </div>
 
-      <div className="overflow-x-auto">
+      <div className="space-y-2 sm:hidden">
+        <div className="rounded-xl border border-amber-200 bg-amber-50/70 p-3">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2 font-bold text-amber-950">
+              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-amber-700 text-[11px] text-white">လ</span>
+              <span>လဂ် (Ascendant)</span>
+            </div>
+            <span className="text-xs font-semibold text-amber-900">{result.lagna.signNameMy}</span>
+          </div>
+          <div className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1 border-t border-amber-200/70 pt-2 text-[11px] text-slate-600">
+            <span>DMS: <b className="font-mono text-slate-800">{result.lagna.dms.formatted}</b></span>
+            <span>နက္ခတ်: <b className="text-slate-800">{result.lagna.nakshatraNameMy}</b></span>
+            <span>ပါဒ်: <b className="text-slate-800">{result.lagna.pada}</b></span>
+            <span>တြင်း: <b className="text-slate-800">{result.lagna.drekkanaLordMy}</b></span>
+            <span>ဟောရတ်: <b className="text-slate-800">{result.lagna.horaLordMy}</b></span>
+          </div>
+        </div>
+
+        {result.planets.map((p) => (
+          <div key={p.nameEn} className="rounded-xl border border-slate-200 bg-white p-3">
+            <div className="flex items-center justify-between gap-2">
+              <span className="font-semibold text-slate-800">{p.nameMy} ({p.nameEn})</span>
+              {p.isRetrograde ? (
+                <span className="rounded bg-red-100 px-2 py-0.5 text-[10px] font-bold text-red-700">နောက်ပြန် (ဝ)</span>
+              ) : (
+                <span className="text-[11px] text-slate-400">တိုက်ရိုက်</span>
+              )}
+            </div>
+            <div className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1 border-t border-slate-100 pt-2 text-[11px] text-slate-600">
+              <span>ရာသီ: <b className="text-slate-800">{p.signNameMy} ({p.signNameEn})</b></span>
+              <span>DMS: <b className="font-mono text-slate-800">{p.dms.formatted}</b></span>
+              <span>နက္ခတ်: <b className="text-slate-800">{p.nakshatraNameMy}</b></span>
+              <span>ပါဒ်: <b className="text-slate-800">{p.pada}</b></span>
+              <span>တြင်း: <b className="text-slate-800">{p.drekkanaLordMy}</b></span>
+              <span>ဟောရတ်: <b className="text-slate-800">{p.horaLordMy}</b></span>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <div className="hidden overflow-x-auto sm:block">
         <table className="w-full text-left text-sm border-collapse">
           <thead>
             <tr className="border-b border-slate-200 text-xs font-semibold text-slate-500 bg-slate-50/70">
